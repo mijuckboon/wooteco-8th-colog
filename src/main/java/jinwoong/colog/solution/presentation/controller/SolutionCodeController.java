@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/solutions")
+@RequestMapping("/solution-codes")
 public class SolutionCodeController {
 
     private final SolutionCodeService solutionCodeService;
