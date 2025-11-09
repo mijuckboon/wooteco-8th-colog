@@ -44,4 +44,26 @@ public class ProblemEntity extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private Status status;
+
+    public void update(String title, String sourceUrl, Source source, Difficulty difficulty, String algorithmType, String category, String problemClass) {
+        this.title = title;
+        this.sourceUrl = sourceUrl;
+        this.source = source;
+        this.difficulty = difficulty;
+        this.algorithmType = algorithmType;
+        this.category = category;
+        this.problemClass = problemClass;
+    }
+
+    public void updateContentFileUrl(String contentFileUrl) {
+        this.contentFileUrl = contentFileUrl;
+    }
+
+    public void updateMemoFileUrl(String memoFileUrl) {
+        this.memoFileUrl = memoFileUrl;
+    }
+
+    public void changeStatus(Status status) {
+        this.status = status;
+    }
 }

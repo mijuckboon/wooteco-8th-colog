@@ -1,0 +1,106 @@
+package jinwoong.colog.file.repository;
+
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.util.Objects;
+import jinwoong.colog.file.domain.FileInfo;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+public class LocalFileStorageService implements FileStorage {
+
+    private final Path rootPath;
+
+    public LocalFileStorageService(
+            @Value("${storage.local.base-path}") String basePath
+    ) {
+        this.rootPath = Paths.get(basePath).toAbsolutePath().normalize();
+        initializeRootDirectory();
+    }
+
+    private void initializeRootDirectory() {
+        try {
+            Files.createDirectories(rootPath);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to initialize storage directory", e);
+        }
+    }
+
+    @Override
+    public FileInfo save(MultipartFile file, String category) {
+        try {
+            Path destination = resolveDestinationPath(file, category);
+            copyFileToDestination(file, destination);
+
+            return buildFileInfo(file, destination, category);
+        } catch (IOException e) {
+            throw new RuntimeException("File save failed", e);
+        }
+    }
+
+    @Override
+    public Resource load(String filePath) {
+        try {
+            Resource resource = new UrlResource(Paths.get(filePath).toUri());
+            validateReadableResource(resource, filePath);
+            return resource;
+        } catch (MalformedURLException e) {
+            throw new RuntimeException("Invalid path: " + filePath, e);
+        }
+    }
+
+    @Override
+    public void delete(String filePath) {
+        try {
+            Files.deleteIfExists(Paths.get(filePath));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to delete file", e);
+        }
+    }
+
+    private Path resolveDestinationPath(MultipartFile file, String directory) throws IOException {
+        Path targetDir = rootPath.resolve(directory);
+        Files.createDirectories(targetDir);
+
+        return targetDir.resolve(Objects.requireNonNull(file.getOriginalFilename()));
+    }
+
+    private void copyFileToDestination(MultipartFile file, Path destination) throws IOException {
+        Files.copy(
+                file.getInputStream(),
+                destination,
+                StandardCopyOption.REPLACE_EXISTING
+        );
+    }
+
+    private FileInfo buildFileInfo(MultipartFile file, Path destination, String directory) {
+        return FileInfo.builder()
+                .originalName(file.getOriginalFilename())
+                .storedName(destination.getFileName().toString())
+                .directory(directory)
+                .absolutePath(destination.toString())
+                .downloadUrl("/files/download?path=%s".formatted(destination))
+                .size(file.getSize())
+                .contentType(file.getContentType())
+                .createdAt(LocalDateTime.now())
+                .modifiedAt(LocalDateTime.now())
+                .build();
+    }
+
+    /** 리소스 유효성 검사 */
+    private void validateReadableResource(Resource resource, String filePath) {
+        if (!resource.exists() || !resource.isReadable()) {
+            throw new RuntimeException("File not found or unreadable: %s".formatted(filePath));
+        }
+    }
+
+}
