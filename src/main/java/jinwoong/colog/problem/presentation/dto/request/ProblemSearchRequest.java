@@ -1,14 +1,12 @@
 package jinwoong.colog.problem.presentation.dto.request;
 
-import java.util.List;
 import jinwoong.colog.api.core.domain.Status;
-import jinwoong.colog.problem.domain.aggregate.AlgorithmType;
-import jinwoong.colog.problem.domain.aggregate.Category;
+import jinwoong.colog.problem.domain.aggregate.*;
 import jinwoong.colog.problem.domain.aggregate.Class;
-import jinwoong.colog.problem.domain.aggregate.Difficulty;
-import jinwoong.colog.problem.domain.aggregate.Source;
 import lombok.Builder;
 import lombok.Getter;
+
+import java.util.List;
 
 @Getter
 @Builder

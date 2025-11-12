@@ -1,7 +1,6 @@
 package jinwoong.colog.problem.service;
 
 import com.sun.jdi.request.InvalidRequestStateException;
-import java.util.List;
 import jinwoong.colog.api.core.domain.Status;
 import jinwoong.colog.file.domain.FileInfo;
 import jinwoong.colog.file.repository.FileStorage;
@@ -11,15 +10,13 @@ import jinwoong.colog.problem.presentation.dto.request.ProblemCreateRequest;
 import jinwoong.colog.problem.presentation.dto.request.ProblemSearchRequest;
 import jinwoong.colog.problem.presentation.dto.request.ProblemStatusChangeRequest;
 import jinwoong.colog.problem.presentation.dto.request.ProblemUpdateRequest;
-import jinwoong.colog.problem.presentation.dto.response.ProblemCommandResponse;
-import jinwoong.colog.problem.presentation.dto.response.ProblemDTO;
-import jinwoong.colog.problem.presentation.dto.response.ProblemDeleteResponse;
-import jinwoong.colog.problem.presentation.dto.response.ProblemListResponse;
-import jinwoong.colog.problem.presentation.dto.response.ProblemStatusChangeResponse;
+import jinwoong.colog.problem.presentation.dto.response.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor

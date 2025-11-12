@@ -1,9 +1,9 @@
 package jinwoong.colog.problem.presentation.dto.response;
 
-import java.util.List;
-import jinwoong.colog.api.core.domain.Status;
 import lombok.Builder;
 import lombok.Getter;
+
+import java.util.List;
 
 @Getter
 @Builder

@@ -3,13 +3,14 @@ package jinwoong.colog.problem.infrastructure.jpa.repository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import jinwoong.colog.problem.infrastructure.jpa.entity.ProblemEntity;
 import jinwoong.colog.problem.presentation.dto.request.ProblemSearchRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Repository
 public class JpaProblemRepositoryImpl implements JpaProblemRepositoryCustom {

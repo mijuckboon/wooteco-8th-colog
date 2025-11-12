@@ -1,6 +1,5 @@
 package jinwoong.colog.solution.domain.aggregate;
 
-import jinwoong.colog.problem.domain.aggregate.Source;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

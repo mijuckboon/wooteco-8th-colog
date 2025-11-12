@@ -1,10 +1,6 @@
 package jinwoong.colog.problem.infrastructure.jpa.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jinwoong.colog.api.core.domain.BaseEntity;
 import jinwoong.colog.api.core.domain.Status;
 import jinwoong.colog.problem.domain.aggregate.Difficulty;

@@ -1,11 +1,12 @@
 package jinwoong.colog.problem.service;
 
-import java.util.List;
 import jinwoong.colog.problem.domain.aggregate.Category;
 import jinwoong.colog.problem.domain.repository.CategoryRepository;
 import jinwoong.colog.problem.presentation.dto.response.CategoryListResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor

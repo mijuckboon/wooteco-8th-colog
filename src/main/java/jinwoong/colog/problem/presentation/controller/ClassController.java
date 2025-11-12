@@ -1,9 +1,7 @@
 package jinwoong.colog.problem.presentation.controller;
 
 import jinwoong.colog.api.ApiResponse;
-import jinwoong.colog.problem.presentation.dto.response.CategoryListResponse;
 import jinwoong.colog.problem.presentation.dto.response.ClassListResponse;
-import jinwoong.colog.problem.service.CategoryService;
 import jinwoong.colog.problem.service.ClassService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

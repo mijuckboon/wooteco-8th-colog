@@ -1,7 +1,6 @@
 package jinwoong.colog.problem.presentation.controller;
 
 import jinwoong.colog.api.ApiResponse;
-import jinwoong.colog.problem.presentation.dto.response.DifficultyListResponse;
 import jinwoong.colog.problem.presentation.dto.response.SourceListResponse;
 import jinwoong.colog.problem.service.SourceService;
 import lombok.RequiredArgsConstructor;

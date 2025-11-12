@@ -17,7 +17,6 @@ public class ProblemCreateRequest {
     private String algorithmType;
     private String category;
     private String problemClass;
-    private Status status;
 
     public ProblemEntity toEntity(String contentUrl, String memoUrl) {
         return ProblemEntity.builder()
@@ -30,7 +29,7 @@ public class ProblemCreateRequest {
                 .category(category)
                 .problemClass(problemClass)
                 .memoFileUrl(memoUrl)
-                .status(status)
+                .status(Status.ACTIVE)
                 .build();
     }
 }

@@ -37,7 +37,7 @@ public class FileController {
      * 파일 다운로드
      */
     @GetMapping("/download")
-    public ResponseEntity<Resource> downloadFile(@RequestParam("path") String path) throws IOException {
+    public ResponseEntity<Resource> downloadFile(@RequestParam("path") String path) {
         Resource resource = fileService.download(path);
         String fileName = resource.getFilename();
         String downloadFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
