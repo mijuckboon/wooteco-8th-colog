@@ -17,7 +17,7 @@ public class CategoryService {
         List<Category> categories = categoryRepository.findAll();
 
         return CategoryListResponse.builder()
-                .categories(categories)
+                .categories(List.copyOf(categories))
                 .build();
     }
 }

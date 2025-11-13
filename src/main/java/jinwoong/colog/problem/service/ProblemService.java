@@ -35,25 +35,11 @@ public class ProblemService {
         String memoUrl = null;
 
         if (contentFile != null && !contentFile.isEmpty()) {
-            FileInfo contentInfo = fileStorage.save(
-                    contentFile,
-                    "problems/%s/%s".formatted(
-                            problemCreateRequest.getTitle(),
-                            contentFile.getOriginalFilename()
-                    )
-            );
-            contentUrl = contentInfo.getDownloadUrl();
+            contentUrl = saveOrReplaceFile(contentFile, problemCreateRequest.getTitle(), null);
         }
 
         if (memoFile != null && !memoFile.isEmpty()) {
-            FileInfo memoInfo = fileStorage.save(
-                    memoFile,
-                    "problems/%s/%s".formatted(
-                            problemCreateRequest.getTitle(),
-                            memoFile.getOriginalFilename()
-                    )
-            );
-            memoUrl = memoInfo.getDownloadUrl();
+            memoUrl = saveOrReplaceFile(memoFile, problemCreateRequest.getTitle(), null);
         }
 
         ProblemEntity entity = problemCreateRequest.toEntity(contentUrl, memoUrl);
@@ -85,28 +71,16 @@ public class ProblemService {
         ProblemEntity foundEntity = jpaProblemRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 문제를 찾을 수 없습니다. id: %d".formatted(id)));
 
-        // 파일 교체 처리
         if (contentFile != null && !contentFile.isEmpty()) {
-            // 기존 파일 삭제
-            if (foundEntity.getContentFileUrl() != null) {
-                fileStorage.delete(foundEntity.getContentFileUrl());
-            }
-            FileInfo newContent = fileStorage.save(
-                    contentFile,
-                    "problems/%s/%s".formatted(problemUpdateRequest.getTitle(), contentFile.getOriginalFilename())
-            );
-            foundEntity.updateContentFileUrl(newContent.getDownloadUrl());
+            String oldContentUrl = foundEntity.getContentFileUrl();
+            String newContentUrl = saveOrReplaceFile(contentFile, problemUpdateRequest.getTitle(), oldContentUrl);
+            foundEntity.updateContentFileUrl(newContentUrl);
         }
 
         if (memoFile != null && !memoFile.isEmpty()) {
-            if (foundEntity.getMemoFileUrl() != null) {
-                fileStorage.delete(foundEntity.getMemoFileUrl());
-            }
-            FileInfo newMemo = fileStorage.save(
-                    memoFile,
-                    "problems/%s/%s".formatted(problemUpdateRequest.getTitle(), memoFile.getOriginalFilename())
-            );
-            foundEntity.updateMemoFileUrl(newMemo.getDownloadUrl());
+            String oldMemoUrl = foundEntity.getMemoFileUrl();
+            String newMemoUrl = saveOrReplaceFile(memoFile, problemUpdateRequest.getTitle(), oldMemoUrl);
+            foundEntity.updateMemoFileUrl(newMemoUrl);
         }
 
         foundEntity.update(
@@ -122,6 +96,20 @@ public class ProblemService {
         return ProblemCommandResponse.builder()
                 .id(foundEntity.getId())
                 .build();
+    }
+
+    private String saveOrReplaceFile(MultipartFile file, String title, String oldUrl) {
+        if (file == null || file.isEmpty()) {
+            return oldUrl;
+        }
+        if (oldUrl != null) { // oldUrl == null이면 save
+            fileStorage.delete(oldUrl);
+        }
+        FileInfo info = fileStorage.save(
+                file,
+                "problems/%s/%s".formatted(title, file.getOriginalFilename())
+        );
+        return info.getDownloadUrl();
     }
 
     @Transactional
@@ -194,10 +182,14 @@ public class ProblemService {
             }
         });
 
+        List<Long> deletedIds = problems.stream()
+                .map(ProblemEntity::getId)
+                .toList();
+
         jpaProblemRepository.deleteAllInBatch(problems);
 
         return ProblemDeleteResponse.builder()
-                .ids(ids)
+                .ids(deletedIds)
                 .build();
     }
 

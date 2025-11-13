@@ -18,7 +18,7 @@ public class LanguageService {
         List<Language> languages = languageRepository.findAll();
 
         return LanguageListResponse.builder()
-                .languages(languages)
+                .languages(List.copyOf(languages))
                 .build();
     }
 }

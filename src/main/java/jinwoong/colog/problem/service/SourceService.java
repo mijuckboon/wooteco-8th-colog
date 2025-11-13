@@ -18,7 +18,7 @@ public class SourceService {
         List<Source> sources = sourceRepository.findAll();
 
         return SourceListResponse.builder()
-                .sources(sources)
+                .sources(List.copyOf(sources))
                 .build();
     }
 }

@@ -17,7 +17,7 @@ public class AlgorithmTypeService {
         List<AlgorithmType> algorithmTypes = algorithmTypeRepository.findAll();
 
         return AlgorithmTypeListResponse.builder()
-                .algorithmTypes(algorithmTypes)
+                .algorithmTypes(List.copyOf(algorithmTypes))
                 .build();
     }
 }

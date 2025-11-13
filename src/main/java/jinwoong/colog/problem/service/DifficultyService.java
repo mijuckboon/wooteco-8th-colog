@@ -18,7 +18,7 @@ public class DifficultyService {
         List<Difficulty> difficulties = difficultyRepository.findAll();
 
         return DifficultyListResponse.builder()
-                .difficulties(difficulties)
+                .difficulties(List.copyOf(difficulties))
                 .build();
     }
 }

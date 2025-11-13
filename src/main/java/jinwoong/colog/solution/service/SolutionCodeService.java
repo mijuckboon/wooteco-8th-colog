@@ -29,32 +29,18 @@ public class SolutionCodeService {
 
     public CodeCommandResponse createCode(CodeCreateRequest codeCreateRequest, MultipartFile codeFile, MultipartFile memoFile) {
         Long problemId = codeCreateRequest.getProblemId();
-        ProblemEntity problem = jpaProblemRepository.findById(problemId)
+        final ProblemEntity problem = jpaProblemRepository.findById(problemId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 문제를 찾을 수 없습니다. id: %d".formatted(problemId)));
 
         String codeFileUrl = null;
         String memoUrl = null;
 
         if (codeFile != null && !codeFile.isEmpty()) {
-            FileInfo contentInfo = fileStorage.save(
-                    codeFile,
-                    "problems/%s/%s".formatted(
-                            problem.getTitle(),
-                            codeFile.getOriginalFilename()
-                    )
-            );
-            codeFileUrl = contentInfo.getDownloadUrl();
+            codeFileUrl = saveOrReplaceFile(codeFile, problem.getTitle(), null);
         }
 
         if (memoFile != null && !memoFile.isEmpty()) {
-            FileInfo memoInfo = fileStorage.save(
-                    memoFile,
-                    "problems/%s/%s".formatted(
-                            problem.getTitle(),
-                            memoFile.getOriginalFilename()
-                    )
-            );
-            memoUrl = memoInfo.getDownloadUrl();
+            memoUrl = saveOrReplaceFile(memoFile, problem.getTitle(), null);
         }
 
         SolutionCodeEntity entity = codeCreateRequest.toEntity(codeFileUrl, memoUrl, problem);
@@ -64,7 +50,6 @@ public class SolutionCodeService {
                 .problemId(problemId)
                 .codeId(savedEntity.getId())
                 .build();
-
     }
 
     @Transactional(readOnly = true)
@@ -92,26 +77,15 @@ public class SolutionCodeService {
 
         // 파일 교체 처리
         if (codeFile != null && !codeFile.isEmpty()) {
-            // 기존 파일 삭제
-            if (foundEntity.getCodeFileUrl() != null) {
-                fileStorage.delete(foundEntity.getCodeFileUrl());
-            }
-            FileInfo newContent = fileStorage.save(
-                    codeFile,
-                    "problems/%s/%s".formatted(foundEntity.getProblemTitle(), codeFile.getOriginalFilename())
-            );
-            foundEntity.updateCodeFileUrl(newContent.getDownloadUrl());
+            String oldCodeFileUrl = foundEntity.getCodeFileUrl();
+            String newCodeFileUrl = saveOrReplaceFile(codeFile, foundEntity.getProblemTitle(), oldCodeFileUrl);
+            foundEntity.updateCodeFileUrl(newCodeFileUrl);
         }
 
         if (memoFile != null && !memoFile.isEmpty()) {
-            if (foundEntity.getMemoFileUrl() != null) {
-                fileStorage.delete(foundEntity.getMemoFileUrl());
-            }
-            FileInfo newMemo = fileStorage.save(
-                    memoFile,
-                    "problems/%s/%s".formatted(foundEntity.getProblemTitle(), memoFile.getOriginalFilename())
-            );
-            foundEntity.updateMemoFileUrl(newMemo.getDownloadUrl());
+            String oldMemoFileUrl = foundEntity.getMemoFileUrl();
+            String newMemoFileUrl = saveOrReplaceFile(memoFile, foundEntity.getProblemTitle(), oldMemoFileUrl);
+            foundEntity.updateMemoFileUrl(newMemoFileUrl);
         }
 
         foundEntity.update(
@@ -123,6 +97,20 @@ public class SolutionCodeService {
                 .problemId(foundEntity.getProblemId())
                 .codeId(foundEntity.getId())
                 .build();
+    }
+
+    private String saveOrReplaceFile(MultipartFile file, String title, String oldUrl) {
+        if (file == null || file.isEmpty()) {
+            return oldUrl;
+        }
+        if (oldUrl != null) { // oldUrl == null이면 save
+            fileStorage.delete(oldUrl);
+        }
+        FileInfo info = fileStorage.save(
+                file,
+                "problems/%s/%s".formatted(title, file.getOriginalFilename())
+        );
+        return info.getDownloadUrl();
     }
 
     @Transactional
@@ -195,10 +183,14 @@ public class SolutionCodeService {
             }
         });
 
+        List<Long> deletedIds = codes.stream()
+                .map(SolutionCodeEntity::getId)
+                .toList();
+
         jpaSolutionCodeRepository.deleteAllInBatch(codes);
 
         return CodeDeleteResponse.builder()
-                .ids(ids)
+                .ids(deletedIds)
                 .build();
     }
 }

@@ -18,7 +18,7 @@ public class ClassService {
         List<Class> classes = classRepository.findAll();
 
         return ClassListResponse.builder()
-                .classes(classes)
+                .classes(List.copyOf(classes))
                 .build();
     }
 }
