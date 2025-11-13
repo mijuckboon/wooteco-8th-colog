@@ -6,6 +6,6 @@ import lombok.Getter;
 @Getter
 @Builder
 public class CodeCommandResponse {
-    private Long problemId;
-    private Long codeId;
+    private final Long problemId;
+    private final Long codeId;
 }

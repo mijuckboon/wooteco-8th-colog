@@ -50,4 +50,12 @@ public class SolutionCodeEntity extends BaseEntity {
     public void changeStatus(Status status) {
         this.status = status;
     }
+
+    public Long getProblemId() {
+        return problem.getId();
+    }
+
+    public String getProblemTitle() {
+        return problem.getTitle();
+    }
 }

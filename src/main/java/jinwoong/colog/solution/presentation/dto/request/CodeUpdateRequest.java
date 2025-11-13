@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @Builder
 public class CodeUpdateRequest {
-    private Long problemId;
-    private String title;
-    private Language language;
+    private final Long problemId;
+    private final String title;
+    private final Language language;
 }

@@ -21,7 +21,7 @@ public class SolutionCodeDTO {
     public static SolutionCodeDTO from(SolutionCodeEntity entity) {
         return SolutionCodeDTO.builder()
                 .id(entity.getId())
-                .problemId(entity.getProblem().getId())
+                .problemId(entity.getProblemId())
                 .title(entity.getTitle())
                 .codeFileUrl(entity.getCodeFileUrl())
                 .language(entity.getLanguage())

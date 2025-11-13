@@ -1,11 +1,17 @@
 package jinwoong.colog.solution.presentation.dto.response;
 
-import java.util.List;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
-@Getter
+import java.util.List;
+
 @Builder
 public class CodeListResponse {
-    List<SolutionCodeDTO> codes;
+    @Getter(AccessLevel.NONE)
+    private final List<SolutionCodeDTO> codes;
+
+    public List<SolutionCodeDTO> getCodes() {
+        return List.copyOf(codes);
+    }
 }

@@ -2,6 +2,7 @@ package jinwoong.colog.solution.presentation.dto.request;
 
 import jinwoong.colog.api.core.domain.Status;
 import jinwoong.colog.solution.domain.aggregate.Language;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -10,8 +11,13 @@ import java.util.List;
 @Getter
 @Builder
 public class CodeSearchRequest {
-    private String titleContains;
-    private Long problemId;
-    private List<Language> targetLanguages;
-    private Status status;
+    private final String titleContains;
+    private final Long problemId;
+    @Getter(AccessLevel.NONE)
+    private final List<Language> targetLanguages;
+    private final Status status;
+
+    public List<Language> getTargetLanguages() {
+        return List.copyOf(targetLanguages);
+    }
 }

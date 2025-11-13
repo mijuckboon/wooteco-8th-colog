@@ -6,5 +6,5 @@ import lombok.Getter;
 @Getter
 @Builder
 public class ProblemCommandResponse {
-    Long id;
+    private final Long id;
 }

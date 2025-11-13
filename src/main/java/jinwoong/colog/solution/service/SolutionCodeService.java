@@ -98,7 +98,7 @@ public class SolutionCodeService {
             }
             FileInfo newContent = fileStorage.save(
                     codeFile,
-                    "problems/%s/%s".formatted(foundEntity.getProblem().getTitle(), codeFile.getOriginalFilename())
+                    "problems/%s/%s".formatted(foundEntity.getProblemTitle(), codeFile.getOriginalFilename())
             );
             foundEntity.updateCodeFileUrl(newContent.getDownloadUrl());
         }
@@ -109,7 +109,7 @@ public class SolutionCodeService {
             }
             FileInfo newMemo = fileStorage.save(
                     memoFile,
-                    "problems/%s/%s".formatted(foundEntity.getProblem().getTitle(), memoFile.getOriginalFilename())
+                    "problems/%s/%s".formatted(foundEntity.getProblemTitle(), memoFile.getOriginalFilename())
             );
             foundEntity.updateMemoFileUrl(newMemo.getDownloadUrl());
         }
@@ -120,7 +120,7 @@ public class SolutionCodeService {
         );
 
         return CodeCommandResponse.builder()
-                .problemId(foundEntity.getProblem().getId())
+                .problemId(foundEntity.getProblemId())
                 .codeId(foundEntity.getId())
                 .build();
     }

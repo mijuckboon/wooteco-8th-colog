@@ -1,13 +1,18 @@
 package jinwoong.colog.problem.presentation.dto.response;
 
 import jinwoong.colog.problem.domain.aggregate.Class;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
 import java.util.List;
 
-@Getter
 @Builder
 public class ClassListResponse {
-    List<Class> classes;
+    @Getter(AccessLevel.NONE)
+    private final List<Class> classes;
+
+    public List<Class> getClasses() {
+        return List.copyOf(classes);
+    }
 }

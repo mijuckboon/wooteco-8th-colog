@@ -1,11 +1,17 @@
 package jinwoong.colog.solution.presentation.dto.response;
 
 import java.util.List;
+
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
-@Getter
 @Builder
 public class CodeDeleteResponse {
-    private List<Long> ids;
+    @Getter(AccessLevel.NONE)
+    private final List<Long> ids;
+
+    public List<Long> getIds() {
+        return List.copyOf(ids);
+    }
 }

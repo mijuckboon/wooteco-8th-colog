@@ -10,13 +10,13 @@ import lombok.Getter;
 @Getter
 @Builder
 public class ProblemCreateRequest {
-    private String title;
-    private String sourceUrl;
-    private Source source;
-    private Difficulty difficulty;
-    private String algorithmType;
-    private String category;
-    private String problemClass;
+    private final String title;
+    private final String sourceUrl;
+    private final Source source;
+    private final Difficulty difficulty;
+    private final String algorithmType;
+    private final String category;
+    private final String problemClass;
 
     public ProblemEntity toEntity(String contentUrl, String memoUrl) {
         return ProblemEntity.builder()

@@ -10,9 +10,9 @@ import lombok.Getter;
 @Getter
 @Builder
 public class CodeCreateRequest {
-    private Long problemId;
-    private String title;
-    private Language language;
+    private final Long problemId;
+    private final String title;
+    private final Language language;
 
     public SolutionCodeEntity toEntity(String codeFileUrl, String memoUrl, ProblemEntity problem) {
         return SolutionCodeEntity.builder()

@@ -1,12 +1,17 @@
 package jinwoong.colog.problem.presentation.dto.response;
 
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
 import java.util.List;
 
-@Getter
 @Builder
 public class ProblemDeleteResponse {
-    private List<Long> ids;
+    @Getter(AccessLevel.NONE)
+    private final List<Long> ids;
+
+    public List<Long> getIds() {
+        return List.copyOf(ids);
+    }
 }
