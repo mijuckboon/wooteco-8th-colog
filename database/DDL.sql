@@ -11,7 +11,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE problem (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
+    title VARCHAR(255) NOT NULL UNIQUE,
     content_file_url VARCHAR(1024),
     source_url VARCHAR(1024),
 

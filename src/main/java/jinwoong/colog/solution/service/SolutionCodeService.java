@@ -108,7 +108,7 @@ public class SolutionCodeService {
         }
         FileInfo info = fileStorage.save(
                 file,
-                "problems/%s/%s".formatted(title, file.getOriginalFilename())
+                "problems/%s".formatted(title)
         );
         return info.getDownloadUrl();
     }

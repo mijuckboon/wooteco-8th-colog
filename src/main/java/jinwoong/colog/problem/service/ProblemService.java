@@ -1,5 +1,6 @@
 package jinwoong.colog.problem.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.jdi.request.InvalidRequestStateException;
 import jinwoong.colog.api.core.domain.Status;
 import jinwoong.colog.file.domain.FileInfo;
@@ -24,6 +25,7 @@ public class ProblemService {
 
     private final JpaProblemRepository jpaProblemRepository;
     private final FileStorage fileStorage;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public ProblemCommandResponse createProblem(
@@ -42,7 +44,7 @@ public class ProblemService {
             memoUrl = saveOrReplaceFile(memoFile, problemCreateRequest.getTitle(), null);
         }
 
-        ProblemEntity entity = problemCreateRequest.toEntity(contentUrl, memoUrl);
+        ProblemEntity entity = problemCreateRequest.toEntity(contentUrl, memoUrl, objectMapper);
         ProblemEntity savedEntity = jpaProblemRepository.save(entity);
         return ProblemCommandResponse.builder()
                 .id(savedEntity.getId())
@@ -107,7 +109,7 @@ public class ProblemService {
         }
         FileInfo info = fileStorage.save(
                 file,
-                "problems/%s/%s".formatted(title, file.getOriginalFilename())
+                "problems/%s".formatted(title)
         );
         return info.getDownloadUrl();
     }
