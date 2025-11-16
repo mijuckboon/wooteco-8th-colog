@@ -38,20 +38,45 @@ public class ProblemService {
             MultipartFile contentFile,
             MultipartFile memoFile
     ) {
-        String contentUrl = fileService.saveOrReplaceFile(
-                contentFile, problemCreateRequest.getTitle(), null, "problems/%s"
-        );
+        String contentUrl = null;
+        String memoUrl = null;
 
-        String memoUrl = fileService.saveOrReplaceFile(
-                memoFile, problemCreateRequest.getTitle(), null, "problems/%s"
-        );
+        try {
+            contentUrl = fileService.saveOrReplaceFile(
+                    contentFile, problemCreateRequest.getTitle(), null, "problems/%s"
+            );
+            memoUrl = fileService.saveOrReplaceFile(
+                    memoFile, problemCreateRequest.getTitle(), null, "problems/%s"
+            );
 
-        ProblemEntity entity = problemCreateRequest.toEntity(contentUrl, memoUrl, objectMapper);
-        ProblemEntity savedEntity = jpaProblemRepository.save(entity);
+            ProblemEntity entity = problemCreateRequest.toEntity(contentUrl, memoUrl, objectMapper);
+            ProblemEntity savedEntity = jpaProblemRepository.save(entity);
 
-        return ProblemCommandResponse.builder()
-                .id(savedEntity.getId())
-                .build();
+            return ProblemCommandResponse.builder()
+                    .id(savedEntity.getId())
+                    .build();
+
+        } catch (RuntimeException e) {
+            rollbackFiles(contentUrl, memoUrl);
+            throw e;
+        }
+    }
+
+    private void rollbackFiles(String contentUrl, String memoUrl) {
+        if (contentUrl != null) {
+            try {
+                fileService.delete(contentUrl);
+            } catch (Exception ex) {
+                log.error("content rollback 실패", ex);
+            }
+        }
+        if (memoUrl != null) {
+            try {
+                fileService.delete(memoUrl);
+            } catch (Exception ex) {
+                log.error("memo rollback 실패", ex);
+            }
+        }
     }
 
     @Transactional(readOnly = true)
@@ -81,35 +106,39 @@ public class ProblemService {
         String classes = serializeList(problemUpdateRequest.getClasses());
         String problemTitle = problemUpdateRequest.getTitle();
 
-        if (problemUpdateRequest.contentIsUpdated()) {
+        String newContentUrl = null;
+        String newMemoUrl = null;
+
+        try {
             String oldContentUrl = foundEntity.getContentFileUrl();
-            String newContentUrl = fileService.saveOrReplaceFile(
-                    contentFile, problemTitle, oldContentUrl, "problems/%s"
+            newContentUrl = fileService.saveOrReplaceFile(
+                    contentFile, problemTitle, oldContentUrl, problemUpdateRequest.contentIsUpdated(), "problems/%s"
             );
             foundEntity.updateContentFileUrl(newContentUrl);
-        }
 
-        if (problemUpdateRequest.memoIsUpdated()) {
             String oldMemoUrl = foundEntity.getMemoFileUrl();
-            String newMemoUrl = fileService.saveOrReplaceFile(
-                    memoFile, problemTitle, oldMemoUrl, "problems/%s"
+            newMemoUrl = fileService.saveOrReplaceFile(
+                    memoFile, problemTitle, oldMemoUrl, problemUpdateRequest.memoIsUpdated(), "problems/%s"
             );
             foundEntity.updateMemoFileUrl(newMemoUrl);
+
+            foundEntity.update(
+                    problemTitle,
+                    problemUpdateRequest.getSourceUrl(),
+                    problemUpdateRequest.getSource(),
+                    problemUpdateRequest.getDifficulty(),
+                    algorithmTypes,
+                    categories,
+                    classes
+            );
+
+            return ProblemCommandResponse.builder()
+                    .id(foundEntity.getId())
+                    .build();
+        } catch (RuntimeException e) {
+            rollbackFiles(newContentUrl, newMemoUrl);
+            throw e;
         }
-
-        foundEntity.update(
-                problemTitle,
-                problemUpdateRequest.getSourceUrl(),
-                problemUpdateRequest.getSource(),
-                problemUpdateRequest.getDifficulty(),
-                algorithmTypes,
-                categories,
-                classes
-        );
-
-        return ProblemCommandResponse.builder()
-                .id(foundEntity.getId())
-                .build();
     }
 
     private String serializeList(Object obj) {
@@ -211,5 +240,4 @@ public class ProblemService {
 
         return problems;
     }
-
 }

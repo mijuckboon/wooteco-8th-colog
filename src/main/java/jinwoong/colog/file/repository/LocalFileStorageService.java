@@ -1,6 +1,7 @@
 package jinwoong.colog.file.repository;
 
 import jinwoong.colog.file.domain.FileInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -16,6 +17,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+@Slf4j
 @Service
 public class LocalFileStorageService implements FileStorage {
 
@@ -37,12 +39,12 @@ public class LocalFileStorageService implements FileStorage {
     }
 
     @Override
-    public FileInfo save(MultipartFile file, String category) {
+    public FileInfo save(MultipartFile file, String directory) {
         try {
-            Path destination = resolveDestinationPath(file, category);
+            Path destination = resolveDestinationPath(file, directory);
             copyFileToDestination(file, destination);
 
-            return buildFileInfo(file, destination, category);
+            return buildFileInfo(file, destination, directory);
         } catch (IOException e) {
             throw new RuntimeException("File save failed", e);
         }

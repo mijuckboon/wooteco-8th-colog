@@ -21,10 +21,8 @@ public class ProblemUpdateRequest {
     private final List<String> categories;
     @Getter(AccessLevel.NONE)
     private final List<String> classes;
-    @Getter(AccessLevel.NONE)
     @Builder.Default
     private final boolean contentIsUpdated = false;
-    @Getter(AccessLevel.NONE)
     @Builder.Default
     private final boolean memoIsUpdated = false;
 
