@@ -30,7 +30,7 @@ public class ProblemService {
     private final ObjectMapper objectMapper;
     private final FileService fileService;
     @Lazy
-    private final ProblemService self;
+    private final ProblemService self = this;
 
     @Transactional
     public ProblemCommandResponse createProblem(
