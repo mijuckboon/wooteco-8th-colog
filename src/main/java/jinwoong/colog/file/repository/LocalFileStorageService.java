@@ -49,20 +49,20 @@ public class LocalFileStorageService implements FileStorage {
     }
 
     @Override
-    public Resource load(String filePath) {
+    public Resource load(String relativePath) {
         try {
-            Resource resource = new UrlResource(Paths.get(filePath).toUri());
-            validateReadableResource(resource, filePath);
+            Resource resource = new UrlResource(rootPath.resolve(relativePath).toUri());
+            validateReadableResource(resource, relativePath);
             return resource;
         } catch (MalformedURLException e) {
-            throw new RuntimeException("Invalid path: " + filePath, e);
+            throw new RuntimeException("Invalid path: " + relativePath, e);
         }
     }
 
     @Override
-    public void delete(String filePath) {
+    public void delete(String relativePath) {
         try {
-            Files.deleteIfExists(Paths.get(filePath));
+            Files.deleteIfExists(rootPath.resolve(relativePath));
         } catch (IOException e) {
             throw new RuntimeException("Failed to delete file", e);
         }
@@ -88,9 +88,12 @@ public class LocalFileStorageService implements FileStorage {
                 .originalName(file.getOriginalFilename())
                 .storedName(destination.getFileName().toString())
                 .directory(directory)
-                .absolutePath(destination.toString())
-                .downloadUrl(destination.toString())
-//                .downloadUrl("/files/download?path=%s".formatted(destination))
+                .relativePath(
+                        rootPath.relativize(destination).toString()
+                )
+                .downloadUrl("/files/download?key=%s".formatted(
+                        rootPath.relativize(destination).toString()
+                ))
                 .size(file.getSize())
                 .contentType(file.getContentType())
                 .createdAt(LocalDateTime.now())

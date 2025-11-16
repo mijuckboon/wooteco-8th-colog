@@ -11,7 +11,7 @@ public class FileInfo {
     private final String originalName;
     private final String storedName;
     private final String directory;
-    private final String absolutePath;
+    private final String relativePath;
     private final String downloadUrl;
     private final long size;
     private final String contentType;

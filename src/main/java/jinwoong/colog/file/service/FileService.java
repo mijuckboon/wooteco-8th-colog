@@ -24,4 +24,28 @@ public class FileService {
     public void delete(String path) {
         fileStorage.delete(path);
     }
+
+    public String saveOrReplaceFile(MultipartFile file, String title, String oldUrl, String pathFormat) {
+        if (file == null || file.isEmpty()) {
+            return oldUrl;
+        }
+
+        String newUrl = null;
+        try {
+
+            FileInfo newFileInfo = fileStorage.save(file, pathFormat.formatted(title));
+            newUrl = newFileInfo.getRelativePath();
+
+            if (oldUrl != null) {
+                fileStorage.delete(oldUrl);
+            }
+
+            return newUrl;
+        } catch (RuntimeException e) {
+            if (newUrl != null) {
+                fileStorage.delete(newUrl);
+            }
+            throw e;
+        }
+    }
 }
