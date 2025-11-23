@@ -6,6 +6,7 @@ import lombok.Getter;
 
 import java.util.List;
 
+@Getter
 @Builder
 public class ProblemListResponse {
     @Getter(AccessLevel.NONE)

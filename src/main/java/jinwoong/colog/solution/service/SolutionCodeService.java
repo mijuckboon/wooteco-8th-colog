@@ -2,8 +2,6 @@ package jinwoong.colog.solution.service;
 
 import com.sun.jdi.request.InvalidRequestStateException;
 import jinwoong.colog.api.core.domain.Status;
-import jinwoong.colog.file.domain.FileInfo;
-import jinwoong.colog.file.repository.FileStorage;
 import jinwoong.colog.file.service.FileService;
 import jinwoong.colog.problem.infrastructure.jpa.entity.ProblemEntity;
 import jinwoong.colog.problem.infrastructure.jpa.repository.JpaProblemRepository;
@@ -28,7 +26,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SolutionCodeService {
     private final JpaProblemRepository jpaProblemRepository;
-    private final FileStorage fileStorage;
     private final JpaSolutionCodeRepository jpaSolutionCodeRepository;
     private final FileService fileService;
     @Lazy
@@ -43,7 +40,7 @@ public class SolutionCodeService {
         String memoUrl = null;
 
         try {
-            String title = codeCreateRequest.getTitle();
+            String title = "%s/%s".formatted(problem.getTitle(), codeCreateRequest.getTitle());
             codeFileUrl = fileService.saveOrReplaceFile(
                     codeFile, title, null, "problems/%s"
             );
@@ -115,11 +112,16 @@ public class SolutionCodeService {
 
         try {
             String oldCodeFileUrl = foundEntity.getCodeFileUrl();
-            newCodeFileUrl = saveOrReplaceFile(codeFile, foundEntity.getProblemTitle(), oldCodeFileUrl);
+            String newTitle = "%s/%s".formatted(foundEntity.getProblemTitle(), codeUpdateRequest.getTitle());
+            newCodeFileUrl = fileService.saveOrReplaceFile(
+                    codeFile, newTitle, oldCodeFileUrl, "problems/%s"
+            );
             foundEntity.updateCodeFileUrl(newCodeFileUrl);
 
             String oldMemoFileUrl = foundEntity.getMemoFileUrl();
-            newMemoFileUrl = saveOrReplaceFile(memoFile, foundEntity.getProblemTitle(), oldMemoFileUrl);
+            newMemoFileUrl = fileService.saveOrReplaceFile(
+                    memoFile, newTitle, oldMemoFileUrl, "problems/%s"
+            );
             foundEntity.updateMemoFileUrl(newMemoFileUrl);
 
             foundEntity.update(
@@ -135,20 +137,6 @@ public class SolutionCodeService {
             rollbackFiles(newCodeFileUrl, newMemoFileUrl);
             throw e;
         }
-    }
-
-    private String saveOrReplaceFile(MultipartFile file, String title, String oldUrl) {
-        if (oldUrl != null) { // oldUrl == null이면 save
-            fileStorage.delete(oldUrl);
-        }
-        if (file == null || file.isEmpty()) {
-            return null;
-        }
-        FileInfo info = fileStorage.save(
-                file,
-                "problems/%s".formatted(title)
-        );
-        return info.getRelativePath();
     }
 
     @Transactional

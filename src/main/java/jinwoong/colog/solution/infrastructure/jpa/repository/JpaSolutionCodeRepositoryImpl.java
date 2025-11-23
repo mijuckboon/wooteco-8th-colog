@@ -20,13 +20,13 @@ public class JpaSolutionCodeRepositoryImpl implements JpaSolutionCodeRepositoryC
 
     @Override
     public List<SolutionCodeEntity> searchCodes(CodeSearchRequest request) {
-        StringBuilder jpql = new StringBuilder("SELECT sc FROM SolutionCodeEntity s WHERE 1=1");
+        StringBuilder jpql = new StringBuilder("SELECT sc FROM SolutionCodeEntity sc WHERE 1=1");
         Map<String, Object> params = new HashMap<>();
 
         appendLikeClause(jpql, params, "title", request.getTitleContains());
         appendInClause(jpql, params, "language", request.getTargetLanguages());
         appendEqualsClause(jpql, params, "status", request.getStatus());
-        appendEqualsClause(jpql, params, "problemId", request.getProblemId());
+        appendEqualsClause(jpql, params, "problem.id", request.getProblemId(), "problemId");
 
         TypedQuery<SolutionCodeEntity> query = entityManager.createQuery(jpql.toString(), SolutionCodeEntity.class);
         params.forEach(query::setParameter);
@@ -49,7 +49,7 @@ public class JpaSolutionCodeRepositoryImpl implements JpaSolutionCodeRepositoryC
         appendLikeClause(jpql, params, "title", request.getTitleContains());
         appendInClause(jpql, params, "language", request.getTargetLanguages());
         appendEqualsClause(jpql, params, "status", request.getStatus());
-        appendEqualsClause(jpql, params, "problemId", request.getProblemId());
+        appendEqualsClause(jpql, params, "problem.id", request.getProblemId(), "problemId");
 
         TypedQuery<Long> query = entityManager.createQuery(jpql.toString(), Long.class);
         params.forEach(query::setParameter);
@@ -92,6 +92,19 @@ public class JpaSolutionCodeRepositoryImpl implements JpaSolutionCodeRepositoryC
         if (value != null) {
             jpql.append(" AND sc.").append(fieldName).append(" = :").append(fieldName);
             params.put(fieldName, value);
+        }
+    }
+
+    private <T> void appendEqualsClause(
+            StringBuilder jpql,
+            Map<String, Object> params,
+            String fieldName,
+            T value,
+            String paramName
+    ) {
+        if (value != null) {
+            jpql.append(" AND ").append(fieldName).append(" = :").append(paramName);
+            params.put(paramName, value);
         }
     }
 }

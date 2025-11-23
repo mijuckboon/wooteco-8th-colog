@@ -2,7 +2,7 @@ package jinwoong.colog.problem.infrastructure.jpa.repository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import jakarta.persistence.Query;
 import jinwoong.colog.problem.infrastructure.jpa.entity.ProblemEntity;
 import jinwoong.colog.problem.presentation.dto.request.ProblemSearchRequest;
 import org.springframework.stereotype.Repository;
@@ -20,18 +20,18 @@ public class JpaProblemRepositoryImpl implements JpaProblemRepositoryCustom {
 
     @Override
     public List<ProblemEntity> searchProblems(ProblemSearchRequest request) {
-        StringBuilder jpql = new StringBuilder("SELECT p FROM ProblemEntity p WHERE 1=1");
+        StringBuilder sql = new StringBuilder("SELECT * FROM problem p WHERE 1=1");
         Map<String, Object> params = new HashMap<>();
 
-        appendLikeClause(jpql, params, "title", request.getTitleContains());
-        appendInClause(jpql, params, "source", request.getTargetSources());
-        appendInClause(jpql, params, "difficulty", request.getTargetDifficulties());
-        appendInClause(jpql, params, "algorithmType", request.getTargetAlgorithmTypes());
-        appendInClause(jpql, params, "category", request.getTargetCategories());
-        appendInClause(jpql, params, "problemClass", request.getTargetClasses());
-        appendEqualsClause(jpql, params, "status", request.getStatus());
+        appendLikeClause(sql, params, "title", request.getTitleContains());
+        appendInClause(sql, params, "source", request.getTargetSources());
+        appendInClause(sql, params, "difficulty", request.getTargetDifficulties());
+        appendJsonContainsClause(sql, params, "algorithm_type", request.getTargetAlgorithmTypes());
+        appendJsonContainsClause(sql, params, "category", request.getTargetCategories());
+        appendJsonContainsClause(sql, params, "class", request.getTargetClasses());
+        appendEqualsClause(sql, params, "status", request.getStatus());
 
-        TypedQuery<ProblemEntity> query = entityManager.createQuery(jpql.toString(), ProblemEntity.class);
+        Query query = entityManager.createNativeQuery(sql.toString(), ProblemEntity.class);
         params.forEach(query::setParameter);
 
         Integer page = getZeroBasedPage(request.getPage());
@@ -47,20 +47,20 @@ public class JpaProblemRepositoryImpl implements JpaProblemRepositoryCustom {
     }
 
     public long countProblems(ProblemSearchRequest request) {
-        StringBuilder jpql = new StringBuilder("SELECT COUNT(p) FROM ProblemEntity p WHERE 1=1");
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM problem p WHERE 1=1");
         Map<String, Object> params = new HashMap<>();
 
-        appendLikeClause(jpql, params, "title", request.getTitleContains());
-        appendInClause(jpql, params, "source", request.getTargetSources());
-        appendInClause(jpql, params, "difficulty", request.getTargetDifficulties());
-        appendInClause(jpql, params, "algorithmType", request.getTargetAlgorithmTypes());
-        appendInClause(jpql, params, "category", request.getTargetCategories());
-        appendInClause(jpql, params, "problemClass", request.getTargetClasses());
-        appendEqualsClause(jpql, params, "status", request.getStatus());
+        appendLikeClause(sql, params, "title", request.getTitleContains());
+        appendInClause(sql, params, "source", request.getTargetSources());
+        appendInClause(sql, params, "difficulty", request.getTargetDifficulties());
+        appendJsonContainsClause(sql, params, "algorithm_type", request.getTargetAlgorithmTypes());
+        appendJsonContainsClause(sql, params, "category", request.getTargetCategories());
+        appendJsonContainsClause(sql, params, "class", request.getTargetClasses());
+        appendEqualsClause(sql, params, "status", request.getStatus());
 
-        TypedQuery<Long> query = entityManager.createQuery(jpql.toString(), Long.class);
+        Query query = entityManager.createNativeQuery(sql.toString(), Long.class);
         params.forEach(query::setParameter);
-        return query.getSingleResult();
+        return (long) query.getSingleResult();
     }
 
     private Integer getZeroBasedPage(Integer page) {
@@ -80,18 +80,35 @@ public class JpaProblemRepositoryImpl implements JpaProblemRepositoryCustom {
 
     private <T> void appendInClause(StringBuilder jpql, Map<String, Object> params,
                                     String fieldName, List<T> values) {
-        if (values == null) return;
+        if (values == null) {
+            return;
+        }
 
         if (values.isEmpty()) {
             jpql.append(" AND 1=0");
             return;
         }
 
+        List<String> stringValues = values.stream()
+                .map(Object::toString)
+                .toList();
+
         jpql.append(" AND p.")
                 .append(fieldName)
                 .append(" IN :")
                 .append(fieldName);
-        params.put(fieldName, values);
+        params.put(fieldName, stringValues);
+    }
+
+    private <E extends Enum<E>> void appendJsonContainsClause(StringBuilder sql, Map<String,Object> params, String column, List<E> values) {
+        if (values == null || values.isEmpty()) return;
+        sql.append(" AND (");
+        for (int i = 0; i < values.size(); i++) {
+            if (i > 0) sql.append(" OR ");
+            sql.append("JSON_CONTAINS(").append(column).append(", :").append(column).append(i).append(")");
+            params.put(column + i, "\"" + values.get(i).name() + "\"");
+        }
+        sql.append(")");
     }
 
     private <T> void appendEqualsClause(StringBuilder jpql, Map<String, Object> params,

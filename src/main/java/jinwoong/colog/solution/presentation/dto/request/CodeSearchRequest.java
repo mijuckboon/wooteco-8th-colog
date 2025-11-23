@@ -20,6 +20,9 @@ public class CodeSearchRequest {
     private final Integer size;
 
     public List<Language> getTargetLanguages() {
+        if (targetLanguages == null) {
+            return List.of();
+        }
         return List.copyOf(targetLanguages);
     }
 }
