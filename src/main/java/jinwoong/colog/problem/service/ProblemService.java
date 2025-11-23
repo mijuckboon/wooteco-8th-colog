@@ -85,9 +85,13 @@ public class ProblemService {
         List<ProblemDTO> problems = problemEntities.stream()
                 .map(ProblemDTO::from)
                 .toList();
+        long totalCount = jpaProblemRepository.countProblems(request);
 
         return ProblemListResponse.builder()
                 .problems(problems)
+                .page(request.getPage())
+                .size(request.getSize())
+                .totalCount(totalCount)
                 .build();
     }
 
@@ -217,12 +221,8 @@ public class ProblemService {
             String contentFileUrl = problem.getContentFileUrl();
             String memoFileUrl = problem.getMemoFileUrl();
             try {
-                if (contentFileUrl != null) {
-                    fileService.delete(contentFileUrl);
-                }
-                if (memoFileUrl != null) {
-                    fileService.delete(memoFileUrl);
-                }
+                fileService.delete(contentFileUrl);
+                fileService.delete(memoFileUrl);
             } catch (RuntimeException e) {
                 log.error("파일 삭제 실패: {}", problem.getId(), e);
             }

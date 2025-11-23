@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface JpaProblemRepositoryCustom {
     List<ProblemEntity> searchProblems(ProblemSearchRequest request);
+
+    long countProblems(ProblemSearchRequest request);
 }

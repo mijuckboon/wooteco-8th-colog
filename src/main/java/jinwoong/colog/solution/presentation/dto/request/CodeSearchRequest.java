@@ -16,6 +16,8 @@ public class CodeSearchRequest {
     @Getter(AccessLevel.NONE)
     private final List<Language> targetLanguages;
     private final Status status;
+    private final Integer page;
+    private final Integer size;
 
     public List<Language> getTargetLanguages() {
         return List.copyOf(targetLanguages);

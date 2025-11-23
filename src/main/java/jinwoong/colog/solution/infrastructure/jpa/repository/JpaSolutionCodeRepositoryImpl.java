@@ -30,7 +30,37 @@ public class JpaSolutionCodeRepositoryImpl implements JpaSolutionCodeRepositoryC
 
         TypedQuery<SolutionCodeEntity> query = entityManager.createQuery(jpql.toString(), SolutionCodeEntity.class);
         params.forEach(query::setParameter);
+
+        Integer page = getZeroBasedPage(request.getPage());
+        Integer size = request.getSize();
+        if (page != null && size != null) {
+            query.setFirstResult(page * size); // offset
+        }
+        if (size != null) {
+            query.setMaxResults(size);
+        }
         return query.getResultList();
+    }
+
+    public long countCodes(CodeSearchRequest request) {
+        StringBuilder jpql = new StringBuilder("SELECT COUNT(sc) FROM SolutionCodeEntity sc WHERE 1=1");
+        Map<String, Object> params = new HashMap<>();
+
+        appendLikeClause(jpql, params, "title", request.getTitleContains());
+        appendInClause(jpql, params, "language", request.getTargetLanguages());
+        appendEqualsClause(jpql, params, "status", request.getStatus());
+        appendEqualsClause(jpql, params, "problemId", request.getProblemId());
+
+        TypedQuery<Long> query = entityManager.createQuery(jpql.toString(), Long.class);
+        params.forEach(query::setParameter);
+        return query.getSingleResult();
+    }
+
+    private Integer getZeroBasedPage(Integer page) {
+        if (page == null) {
+            return null;
+        }
+        return page - 1;
     }
 
     private void appendLikeClause(StringBuilder jpql, Map<String, Object> params,

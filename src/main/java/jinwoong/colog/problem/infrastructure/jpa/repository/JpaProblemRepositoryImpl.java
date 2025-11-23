@@ -25,7 +25,7 @@ public class JpaProblemRepositoryImpl implements JpaProblemRepositoryCustom {
 
         appendLikeClause(jpql, params, "title", request.getTitleContains());
         appendInClause(jpql, params, "source", request.getTargetSources());
-        appendInClause(jpql, params, "difficulty", request.getTargetDifficultys());
+        appendInClause(jpql, params, "difficulty", request.getTargetDifficulties());
         appendInClause(jpql, params, "algorithmType", request.getTargetAlgorithmTypes());
         appendInClause(jpql, params, "category", request.getTargetCategories());
         appendInClause(jpql, params, "problemClass", request.getTargetClasses());
@@ -33,7 +33,41 @@ public class JpaProblemRepositoryImpl implements JpaProblemRepositoryCustom {
 
         TypedQuery<ProblemEntity> query = entityManager.createQuery(jpql.toString(), ProblemEntity.class);
         params.forEach(query::setParameter);
+
+        Integer page = getZeroBasedPage(request.getPage());
+        Integer size = request.getSize();
+        if (page != null && size != null) {
+            query.setFirstResult(page * size); // offset
+        }
+        if (size != null) {
+            query.setMaxResults(size);
+        }
+
         return query.getResultList();
+    }
+
+    public long countProblems(ProblemSearchRequest request) {
+        StringBuilder jpql = new StringBuilder("SELECT COUNT(p) FROM ProblemEntity p WHERE 1=1");
+        Map<String, Object> params = new HashMap<>();
+
+        appendLikeClause(jpql, params, "title", request.getTitleContains());
+        appendInClause(jpql, params, "source", request.getTargetSources());
+        appendInClause(jpql, params, "difficulty", request.getTargetDifficulties());
+        appendInClause(jpql, params, "algorithmType", request.getTargetAlgorithmTypes());
+        appendInClause(jpql, params, "category", request.getTargetCategories());
+        appendInClause(jpql, params, "problemClass", request.getTargetClasses());
+        appendEqualsClause(jpql, params, "status", request.getStatus());
+
+        TypedQuery<Long> query = entityManager.createQuery(jpql.toString(), Long.class);
+        params.forEach(query::setParameter);
+        return query.getSingleResult();
+    }
+
+    private Integer getZeroBasedPage(Integer page) {
+        if (page == null) {
+            return null;
+        }
+        return page - 1;
     }
 
     private void appendLikeClause(StringBuilder jpql, Map<String, Object> params,

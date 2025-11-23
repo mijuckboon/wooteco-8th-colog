@@ -10,8 +10,14 @@ import java.util.List;
 public class CodeListResponse {
     @Getter(AccessLevel.NONE)
     private final List<SolutionCodeDTO> codes;
+    private final Integer page;
+    private final Integer size;
+    private final long totalCount;
 
     public List<SolutionCodeDTO> getCodes() {
+        if (codes == null) {
+            return List.of();
+        }
         return List.copyOf(codes);
     }
 }

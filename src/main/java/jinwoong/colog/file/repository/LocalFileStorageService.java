@@ -64,6 +64,9 @@ public class LocalFileStorageService implements FileStorage {
     @Override
     public void delete(String relativePath) {
         try {
+            if (relativePath == null || relativePath.isBlank()) {
+                return;
+            }
             Files.deleteIfExists(rootPath.resolve(relativePath));
         } catch (IOException e) {
             throw new RuntimeException("Failed to delete file", e);

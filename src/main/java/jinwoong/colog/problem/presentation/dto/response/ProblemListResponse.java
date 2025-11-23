@@ -10,6 +10,9 @@ import java.util.List;
 public class ProblemListResponse {
     @Getter(AccessLevel.NONE)
     private final List<ProblemDTO> problems;
+    private final Integer page;
+    private final Integer size;
+    private final long totalCount;
 
     public List<ProblemDTO> getProblems() {
         return List.copyOf(problems);
